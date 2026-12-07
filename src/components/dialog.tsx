@@ -19,15 +19,15 @@ function useDialogBehaviour(onClose: () => void) {
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
-    let pushed = false;
+    let pushedAt: string | null = null;
     const onPop = () => {
-      pushed = false;
+      pushedAt = null;
       close.current();
     };
     const timer = setTimeout(() => {
       window.history.pushState(window.history.state, "");
       window.addEventListener("popstate", onPop);
-      pushed = true;
+      pushedAt = window.location.href;
     });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close.current();
@@ -38,9 +38,58 @@ function useDialogBehaviour(onClose: () => void) {
       root.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("popstate", onPop);
-      if (pushed) window.history.back();
+      // If the page has already moved on (a link inside the dialog), stepping
+      // back would undo that, so the entry stays.
+      if (pushedAt !== null && pushedAt === window.location.href) stepBackQuietly();
     };
   }, []);
+}
+
+// Takes back the dialog's history entry without the page noticing. The step
+// back lands on the same page, so a router listening for back and forward
+// shouldn't act on it: if the app moves to another page as the dialog closes
+// (Next.js's router.push right after closing it), the router would treat the
+// step back as "go back" and undo that move.
+//
+// The router's listener was added long before this one and runs first, so
+// stopping the event here is too late for it. Instead, until the step back
+// lands, a back/forward event says it has no history state, which Next.js's
+// router ignores (it means "not one of mine"). And until it lands, new history
+// entries wait, so the step back can't take one of them instead.
+function stepBackQuietly() {
+  const { history } = window;
+  const push = history.pushState;
+  const replace = history.replaceState;
+  const stateOf = Object.getOwnPropertyDescriptor(PopStateEvent.prototype, "state");
+  const waiting: Array<() => void> = [];
+  let settled = false;
+  const deferPush: History["pushState"] = (...args) => {
+    waiting.push(() => history.pushState(...args));
+  };
+  const deferReplace: History["replaceState"] = (...args) => {
+    waiting.push(() => history.replaceState(...args));
+  };
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(fallback);
+    window.removeEventListener("popstate", landed);
+    if (stateOf) Object.defineProperty(PopStateEvent.prototype, "state", stateOf);
+    if (history.pushState === deferPush) history.pushState = push;
+    if (history.replaceState === deferReplace) history.replaceState = replace;
+    for (const run of waiting) run();
+  };
+  const landed = (e: PopStateEvent) => {
+    // Listeners added after this one (another open dialog's) don't see it.
+    e.stopImmediatePropagation();
+    settle();
+  };
+  window.addEventListener("popstate", landed);
+  if (stateOf) Object.defineProperty(PopStateEvent.prototype, "state", { ...stateOf, get: () => null });
+  history.pushState = deferPush;
+  history.replaceState = deferReplace;
+  const fallback = setTimeout(settle, 1000);
+  history.back();
 }
 
 // How much of the screen the on-screen keyboard covers, so a sheet can sit on
