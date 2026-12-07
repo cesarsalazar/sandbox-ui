@@ -8,17 +8,16 @@ import { cx } from "./cx";
 // don't get tables: show those records as rows, or leave the screen to
 // desktop.
 //
-// Inside a Card, pass `flush`: the table drops its own border and shadow, so
-// it isn't a card within a card, and its first and last columns line up with
-// the card's title.
+// Inside a Card, pass `flush`: the table keeps its frame and header but drops
+// the card's shadow and fill, so it reads as a table within the card rather
+// than a card within a card.
 export function Table({ children, className, flush = false }: { children: ReactNode; className?: string; flush?: boolean }) {
   return (
     <div
       className={cx(
         "overflow-x-auto",
-        flush
-          ? "[&_thead_tr]:bg-transparent [&_td:first-child]:pl-0 [&_td:last-child]:pr-0 [&_th:first-child]:pl-0 [&_th:last-child]:pr-0 [&_tr]:hover:bg-transparent"
-          : "rounded-card border border-line bg-surface shadow-card",
+        "rounded-card border border-line",
+        !flush && "bg-surface shadow-card",
         className,
       )}
     >
