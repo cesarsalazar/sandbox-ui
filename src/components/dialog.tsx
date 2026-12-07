@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNod
 import { createPortal } from "react-dom";
 import { Button, IconButton } from "./button";
 import { XIcon } from "./icons";
+import { Field, Input } from "./field";
 import { cx } from "./cx";
 
 // While a dialog is open: the page behind it stays put, Escape closes it, and
@@ -299,6 +300,10 @@ export function DialogActions({ start, children }: { start?: ReactNode; children
 // sending an email to 1,775 members, deleting a hub. Replaces the browser's
 // own confirm box, which can't be styled and which phones show as a system
 // alert. Say exactly what will happen in the title and the action.
+//
+// For the gravest actions, ones that stop something many people depend on,
+// pass `typeToConfirm` (usually the thing's name): the action stays off until
+// it's typed exactly, so it can't be done on reflex.
 export function ConfirmDialog({
   open,
   onClose,
@@ -309,6 +314,7 @@ export function ConfirmDialog({
   cancelLabel = "Cancel",
   danger = false,
   busy = false,
+  typeToConfirm,
 }: {
   open: boolean;
   onClose: () => void;
@@ -319,7 +325,16 @@ export function ConfirmDialog({
   cancelLabel?: ReactNode;
   danger?: boolean;
   busy?: boolean;
+  typeToConfirm?: string;
 }) {
+  const [typed, setTyped] = useState("");
+  // Each time it opens, it starts empty.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setTyped("");
+  }
+  const blocked = typeToConfirm !== undefined && typed.trim() !== typeToConfirm;
   return (
     <Dialog
       open={open}
@@ -331,13 +346,45 @@ export function ConfirmDialog({
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {cancelLabel}
           </Button>
-          <Button variant={danger ? "danger" : "primary"} onClick={onConfirm} disabled={busy} data-autofocus>
+          <Button
+            variant={danger ? "danger" : "primary"}
+            onClick={onConfirm}
+            disabled={busy || blocked}
+            data-autofocus={typeToConfirm === undefined || undefined}
+          >
             {confirmLabel}
           </Button>
         </DialogActions>
       }
     >
-      {description && <p className="text-[15px] leading-relaxed text-ink-muted">{description}</p>}
+      <div className="flex flex-col gap-4">
+        {description && <p className="text-[15px] leading-relaxed text-ink-muted">{description}</p>}
+        {typeToConfirm !== undefined && (
+          <Field
+            label={
+              <>
+                Type <span className="font-semibold">{typeToConfirm}</span> to confirm
+              </>
+            }
+          >
+            {(f) => (
+              <Input
+                id={f.id}
+                aria-describedby={f.describedBy}
+                value={typed}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                data-autofocus
+                onChange={(e) => setTyped(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !blocked && !busy) onConfirm();
+                }}
+              />
+            )}
+          </Field>
+        )}
+      </div>
     </Dialog>
   );
 }

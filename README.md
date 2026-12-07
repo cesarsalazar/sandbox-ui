@@ -97,7 +97,15 @@ import { Button, Card, PageHeader } from "sandbox-ui";
   `CopyButton`.
 - **Details stack, one per line** (`DetailList`), never in columns.
 - **Ask with `ConfirmDialog`**, never the browser's `confirm()`, before
-  anything that can't be undone or that reaches people.
+  anything that can't be undone or that reaches people. For the gravest,
+  stopping something many people depend on (pausing or retiring an app),
+  pass `typeToConfirm` with its name.
+- **A record's page:** its status is a `Badge` beside the title
+  (`PageHeader`'s `status`), its main actions (pause, retire) are outline
+  `IconButton`s in the header's `actions`, and what happened to it ends the
+  page as an `ActivityList` in a Card titled Activity.
+- **Every section of a page sits in a `Card`.** A table inside one takes
+  `flush`, so it isn't a card within a card.
 - **Phones get what a phone is for.** Admin screens (tables, bulk actions)
   stay on desktop; don't build phone versions of them.
 - If an app needs something that isn't here, add it here rather than to the app.
@@ -110,17 +118,18 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `Field`, `Input`, `Textarea`, `Select`, `Checkbox`, `ChoiceCards`, `ChoiceList`, `Switch` | form controls with label, hint and error; `ChoiceList` is one box with a row per option, for a short list of answers like Approve / Reject / Abstain, and `ChoiceCards` a card per option, for choices that each need a sentence |
 | `fieldClasses` | the same look for a control an app draws itself: `input`, `select`, `textarea`, `label`, `hint`, `error` |
 | `InputGroup`, `GroupInput`, `GroupSelect` | one control in parts, such as country code and phone number |
-| `Card`, `Section`, `Divider` | grouping |
+| `Card`, `Section`, `Divider` | grouping; a Section's actions sit centred on its title's line |
 | `Badge`, `Notice` | status, in five tones |
 | `Avatar` | a photo, or initials; tries a fallback photo, fades in, greys out someone who has left |
 | `LinksEditor`, `LinkList`, `LinkIcon` | someone's links: edited a box at a time with each site's icon as it's typed, and shown with it; `normalizeLink` cleans them on the server |
-| `PageHeader`, `Container`, `TopBar`, `NavLink`, `DetailList` | page structure; details stack one per line |
+| `PageHeader`, `Container`, `TopBar`, `NavLink`, `DetailList` | page structure, the header with a status beside the title; details stack one per line |
 | `ProfileMenu`, `MenuItem`, `MenuDivider` | the person's photo at the end of the `TopBar`, opening a menu with their name and email, any app choices (a `selected` item shows a check), and sign out. Pass sign out as a `MenuItem type="submit"` inside a POST form |
 | `IconButton` | a button that's only an icon (quiet, outline, soft, danger), always with a label |
 | `MemberCard`, `MemberGrid` | people in a directory on desktop: vertical cards, photo on top, equal heights |
 | `PersonRow`, `PersonList` | people in a list on a phone |
-| `Table`, `THead`, `Th`, `TBody`, `Tr`, `Td`, `TdActions`, `RowActions` | records on desktop, with actions that appear on hover |
-| `Dialog`, `DialogActions`, `ConfirmDialog` | sizes sm to xl; a box on desktop, a sheet from the bottom on a phone (swipe or back to close, stays above the keyboard); asking before something that can't be undone |
+| `Table`, `THead`, `Th`, `TBody`, `Tr`, `Td`, `TdActions`, `RowActions` | records on desktop, with actions that appear on hover; `flush` inside a Card |
+| `ActivityList` | what happened to a record: a date, then who did what |
+| `Dialog`, `DialogActions`, `ConfirmDialog` | sizes sm to xl; a box on desktop, a sheet from the bottom on a phone (swipe or back to close, stays above the keyboard); asking before something that can't be undone, optionally by typing its name |
 | `SegmentedControl` | two to four views of one list: Active and Archived |
 | `SearchInput`, `Pagination` | finding and paging through long lists |
 | `CopyButton`, `CopyIconButton`, `CopyText`, `Skeleton` | copying a value: a button, an icon for row actions, a value whose icon appears on hover; grey shapes while content loads |

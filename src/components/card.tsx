@@ -22,13 +22,14 @@ export function Section({
   return (
     <section className={cx("flex flex-col gap-4", className)}>
       {/* The actions stay beside the title and description, however long it
-          runs; only on a phone do they wrap underneath. */}
+          runs; only on a phone do they wrap underneath. Beside it they're
+          centred on the title's line, whatever their size. */}
       <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
         <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-lg font-semibold text-ink">{title}</h2>
           {description && <p className="text-sm text-ink-muted">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
+        {actions && <div className="flex shrink-0 items-center gap-2 sm:h-7">{actions}</div>}
       </div>
       {children}
     </section>
