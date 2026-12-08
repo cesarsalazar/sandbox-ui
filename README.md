@@ -104,8 +104,17 @@ import { Button, Card, PageHeader } from "sandbox-ui";
   (`PageHeader`'s `status`), its main actions (pause, retire) are outline
   `IconButton`s in the header's `actions`, and what happened to it ends the
   page as an `ActivityList` in a Card titled Activity.
-- **Every section of a page sits in a `Card`.** A table inside one takes
-  `flush`, so it isn't a card within a card.
+- **Every section of a page sits in a `Card`, its title inside.** The
+  `Section` goes in the Card, never the Card in the Section. A table inside
+  one takes `flush`, so it isn't a card within a card.
+- **A list of things is one Card, a row each.** A row says just enough to
+  tell the things apart (who, a line of detail, a badge) and ends in a
+  chevron. Opening one shows it whole in a `Dialog`, its name as the title
+  and its context as the description; the list never unfolds in place.
+  Something with nothing more to show doesn't open. In the dialog, give each
+  piece of the thing its own role (a verdict up top, text under short
+  headings) rather than listing every field, and with nothing to do there,
+  the close button is the only way out.
 - **Phones get what a phone is for.** Admin screens (tables, bulk actions)
   stay on desktop; don't build phone versions of them.
 - If an app needs something that isn't here, add it here rather than to the app.
