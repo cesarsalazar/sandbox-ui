@@ -299,7 +299,8 @@ export function DialogActions({ start, children }: { start?: ReactNode; children
 // Asking before something that can't be taken back, or that reaches people:
 // sending an email to 1,775 members, deleting a hub. Replaces the browser's
 // own confirm box, which can't be styled and which phones show as a system
-// alert. Say exactly what will happen in the title and the action.
+// alert. Say exactly what will happen in the title and the action. Cancel is
+// the neutral button, so the eye isn't drawn to the way out.
 //
 // For the gravest actions, ones that stop something many people depend on,
 // pass `typeToConfirm` (usually the thing's name): the action stays off until
@@ -343,7 +344,7 @@ export function ConfirmDialog({
       size="sm"
       footer={
         <DialogActions>
-          <Button variant="ghost" onClick={onClose} disabled={busy}>
+          <Button variant="secondary" onClick={onClose} disabled={busy}>
             {cancelLabel}
           </Button>
           <Button
