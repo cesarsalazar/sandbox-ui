@@ -136,7 +136,7 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `IconButton` | a button that's only an icon (quiet, outline, soft, danger), always with a label |
 | `MemberCard`, `MemberGrid` | people in a directory on desktop: vertical cards, photo on top, equal heights |
 | `PersonRow`, `PersonList` | people in a list on a phone |
-| `Table`, `THead`, `Th`, `TBody`, `Tr`, `Td`, `TdActions`, `RowActions` | records on desktop, with actions that appear on hover; `flush` for a table inside a Card, framed but without its own shadow |
+| `Table`, `THead`, `Th`, `TBody`, `Tr`, `Td`, `TdActions`, `RowActions` | records on desktop, with actions that appear on hover; `flush` for a table inside a Card, framed but without its own shadow; `Th sort` for a column the rows can be sorted by |
 | `ActivityList` | what happened to a record: a date, then who did what |
 | `Dialog`, `DialogActions`, `ConfirmDialog` | sizes sm to xl; a box on desktop, a sheet from the bottom on a phone (swipe or back to close, stays above the keyboard); asking before something that can't be undone, optionally by typing its name |
 | `SegmentedControl` | two to four views of one list: Active and Archived |
@@ -188,7 +188,7 @@ that works at every size, as an app's should; the front page shows each at
 iPhone size and at desktop size, from the same address. Don't make separate
 phone and desktop versions of a screen.
 | `SignInFrame`, `ChoiceLinks` | sign-in screens, laid out as auth.sandbox.is's login: the logo over one centred card, no top bar or footer; and a list of choices for a screen that asks a question first |
-| `Progress`, `Steps` | progress towards a goal, and a numbered process |
+| `Progress`, `Steps` | progress towards a goal, and a numbered process; a Progress `tone` colours the bar by status, so a list needs no status column |
 | `EmptyState` | when there's nothing to show yet |
 | `Logo`, `Flower` | the brand marks |
 

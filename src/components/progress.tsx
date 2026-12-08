@@ -1,21 +1,62 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
+export type ProgressTone = "brand" | "success" | "warning" | "danger" | "neutral";
+
+const FILL: Record<ProgressTone, string> = {
+  brand: "bg-brand",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+  neutral: "bg-ink-faint",
+};
+
 // A bar filling towards a goal, with the count beside its label.
-export function Progress({ value, max, label, className }: { value: number; max: number; label?: ReactNode; className?: string }) {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+//
+// Without a tone it's brand, turning success once full. A tone colours it by
+// the record's status instead (paid in full, owes, to check), so a list can
+// drop its status column; say the status in `status` too, for screen readers.
+// `count` replaces the "value / max" beside the label, for amounts that need
+// formatting.
+export function Progress({
+  value,
+  max,
+  label,
+  count,
+  tone,
+  status,
+  className,
+}: {
+  value: number;
+  max: number;
+  label?: ReactNode;
+  count?: ReactNode;
+  tone?: ProgressTone;
+  status?: string;
+  className?: string;
+}) {
+  const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+  const fill = tone ? FILL[tone] : pct >= 100 ? "bg-success" : "bg-brand";
   return (
     <div className={cx("flex flex-col gap-2", className)}>
       {label && (
         <div className="flex items-baseline justify-between gap-3 text-sm">
           <span className="font-medium text-ink">{label}</span>
           <span className="tabular font-mono text-ink-muted">
-            {value} / {max}
+            {count ?? `${value} / ${max}`}
           </span>
         </div>
       )}
-      <div role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className="h-2 overflow-hidden rounded-full bg-sunken">
-        <div className={cx("h-full rounded-full transition-[width]", pct >= 100 ? "bg-success" : "bg-brand")} style={{ width: `${pct}%` }} />
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={status}
+        title={status}
+        className="h-2 overflow-hidden rounded-full bg-sunken"
+      >
+        <div className={cx("h-full rounded-full transition-[width]", fill)} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

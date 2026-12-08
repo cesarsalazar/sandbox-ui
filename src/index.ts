@@ -17,14 +17,14 @@ export { ProfileMenu, MenuItem, MenuDivider } from "./components/profile-menu";
 export { PageHeader } from "./components/page-header";
 export { EmptyState } from "./components/empty-state";
 export { Notice } from "./components/notice";
-export { Progress, Steps, type StepState } from "./components/progress";
+export { Progress, Steps, type ProgressTone, type StepState } from "./components/progress";
 export { Container, TopBar, NavLink, DetailList } from "./components/layout";
 export { Logo, Flower } from "./components/logo";
 export { SignInFrame, ChoiceLinks } from "./components/sign-in";
 
 // Directories and records
 export { MemberCard, MemberGrid, PersonRow, PersonList } from "./components/member-card";
-export { Table, THead, Th, TBody, Tr, Td, TdActions, RowActions } from "./components/table";
+export { Table, THead, Th, TBody, Tr, Td, TdActions, RowActions, type SortDirection } from "./components/table";
 export { SegmentedControl, SearchInput, Pagination, CopyButton, CopyIconButton, CopyText, Skeleton } from "./components/controls";
 
 // Dialogs and feedback

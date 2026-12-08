@@ -34,13 +34,48 @@ export function THead({ children }: { children: ReactNode }) {
   );
 }
 
+export type SortDirection = "asc" | "desc";
+
 // A column heading. `align="end"` for numbers and the actions column.
-export function Th({ align, className, ...props }: { align?: "start" | "end" } & Omit<ThHTMLAttributes<HTMLTableCellElement>, "align">) {
+//
+// Give it `sort` to make the column sortable: `direction` is set on the column
+// the rows are sorted by and left out on the others, and `onSort` is called
+// when the heading is pressed. The table decides what pressing does; usually
+// a new column sorts ascending and the current one flips.
+export function Th({
+  align,
+  className,
+  sort,
+  children,
+  ...props
+}: {
+  align?: "start" | "end";
+  sort?: { direction?: SortDirection; onSort: () => void };
+} & Omit<ThHTMLAttributes<HTMLTableCellElement>, "align">) {
   return (
     <th
+      aria-sort={sort?.direction ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}
       className={cx("px-5 py-2.5 text-[13px] font-medium whitespace-nowrap text-ink-muted", align === "end" && "text-right", className)}
       {...props}
-    />
+    >
+      {sort ? (
+        <button
+          type="button"
+          onClick={sort.onSort}
+          className={cx(
+            "-mx-1 inline-flex items-center gap-1 rounded px-1 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-brand",
+            sort.direction && "text-ink",
+          )}
+        >
+          {children}
+          <svg aria-hidden viewBox="0 0 24 24" className={cx("size-3.5 transition-transform", !sort.direction && "opacity-0", sort.direction === "asc" && "rotate-180")}>
+            <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      ) : (
+        children
+      )}
+    </th>
   );
 }
 
