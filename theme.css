@@ -101,6 +101,16 @@
   --wash-blue: rgb(33 26 255 / 0.13);
   --wash-green: rgb(16 185 129 / 0.22);
   --wash-sky: rgb(56 189 248 / 0.12);
+  /* Chart series, in this order and never cycled. No Sandbox blue: charts
+     keep it for the brand. Validated for colour blindness against cards. */
+  --chart-1: #0f9a6e; /* green */
+  --chart-2: #c78600; /* amber */
+  --chart-3: #2b8fd0; /* sky */
+  --chart-4: #e45a35; /* coral */
+  --chart-5: #8a5cd6; /* violet */
+  --chart-6: #6f8f12; /* olive */
+  --chart-7: #c94b8c; /* pink */
+  --chart-8: #9a5a2b; /* bronze */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -130,6 +140,14 @@
     --wash-blue: rgb(61 55 255 / 0.22);
     --wash-green: rgb(16 185 129 / 0.10);
     --wash-sky: rgb(56 189 248 / 0.08);
+    --chart-1: #22a87a; /* green */
+    --chart-2: #c29010; /* amber */
+    --chart-3: #3a98d6; /* sky */
+    --chart-4: #ec6a43; /* coral */
+    --chart-5: #9474e0; /* violet */
+    --chart-6: #86a828; /* olive */
+    --chart-7: #d85e9c; /* pink */
+    --chart-8: #b8763e; /* bronze */
   }
 }
 
@@ -162,6 +180,14 @@
   --wash-blue: rgb(61 55 255 / 0.22);
   --wash-green: rgb(16 185 129 / 0.10);
   --wash-sky: rgb(56 189 248 / 0.08);
+  --chart-1: #22a87a; /* green */
+  --chart-2: #c29010; /* amber */
+  --chart-3: #3a98d6; /* sky */
+  --chart-4: #ec6a43; /* coral */
+  --chart-5: #9474e0; /* violet */
+  --chart-6: #86a828; /* olive */
+  --chart-7: #d85e9c; /* pink */
+  --chart-8: #b8763e; /* bronze */
 }
 
 [data-theme="light"] {
@@ -191,6 +217,14 @@
   --wash-blue: rgb(33 26 255 / 0.13);
   --wash-green: rgb(16 185 129 / 0.22);
   --wash-sky: rgb(56 189 248 / 0.12);
+  --chart-1: #0f9a6e; /* green */
+  --chart-2: #c78600; /* amber */
+  --chart-3: #2b8fd0; /* sky */
+  --chart-4: #e45a35; /* coral */
+  --chart-5: #8a5cd6; /* violet */
+  --chart-6: #6f8f12; /* olive */
+  --chart-7: #c94b8c; /* pink */
+  --chart-8: #9a5a2b; /* bronze */
 }
 
 /* The Sign in with Sandbox button (drawn by auth.sandbox.is) reads these, so
@@ -239,6 +273,14 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-focus: var(--focus);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
 
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;

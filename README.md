@@ -64,6 +64,14 @@ import { Button, Card, PageHeader } from "sandbox-ui";
   the headline of their own profile, under their photo. Not page titles,
   system messages, cards, names in lists, or numbers. Those are Instrument
   Sans, semibold. In `PageHeader` that's the `display` option, off by default.
+- **Charts use the chart palette, never Sandbox blue.** Blue belongs to the
+  brand: buttons, links, the logo. A chart's series take `chart-1` to
+  `chart-8` (`fill-chart-1`, or `chartColors` in code), in that order, one
+  per series and never cycled; a ninth goes into "Other". A series keeps its
+  colour when a filter hides the others. The order matters: neighbours were
+  checked to stay apart for colour-blind readers and in dark mode, so don't
+  reorder or swap in other colours. Values, labels and legends stay in the
+  text colours, with a small swatch beside them carrying the series colour.
 - **Numbers that matter are JetBrains Mono** (`font-mono`): points, codes,
   figures in a table column. A count inside a sentence ("1,775 members") stays
   in Instrument Sans, with `tabular`.
@@ -198,5 +206,6 @@ phone and desktop versions of a screen.
 | `Progress`, `Steps` | progress towards a goal, and a numbered process; a Progress `tone` colours the bar by status, so a list needs no status column |
 | `EmptyState` | when there's nothing to show yet |
 | `Logo`, `Flower` | the brand marks |
+| `chartColors` | the eight chart series colours as CSS variables, for d3 or Recharts; in Tailwind they're `chart-1` to `chart-8` |
 
 The fonts are under the SIL Open Font License; see `fonts/OFL-*.txt`.

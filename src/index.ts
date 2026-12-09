@@ -20,6 +20,7 @@ export { Notice } from "./components/notice";
 export { Progress, Steps, type ProgressTone, type StepState } from "./components/progress";
 export { Container, TopBar, NavLink, DetailList } from "./components/layout";
 export { Logo, Flower } from "./components/logo";
+export { chartColors } from "./charts";
 export { SignInFrame, ChoiceLinks } from "./components/sign-in";
 
 // Directories and records
