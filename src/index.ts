@@ -29,6 +29,7 @@ export { SegmentedControl, SearchInput, Pagination, CopyButton, CopyIconButton, 
 
 // Dialogs and feedback
 export { Dialog, DialogActions, ConfirmDialog } from "./components/dialog";
+export { PrintPage, PrintButton } from "./components/print";
 export { ActivityList } from "./components/activity";
 export { ToastProvider, useToast } from "./components/toast";
 

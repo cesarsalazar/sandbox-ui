@@ -21,6 +21,8 @@ import {
   MenuItem,
   Pagination,
   PencilIcon,
+  PrintButton,
+  PrintPage,
   ProfileMenu,
   RowActions,
   SearchInput,
@@ -195,6 +197,25 @@ export default function Preview() {
             Success toast
           </Button>
         </div>
+      </Block>
+
+      <Block id="print" title="Printing" note="PrintPage says what goes on paper and is invisible on screen. While one is on the page, printing shows it alone, in light colours, even from inside a dialog.">
+        <div className="flex flex-wrap items-center gap-3">
+          <PrintButton label="Print my ballot" />
+        </div>
+        <PrintPage
+          appName="Vote"
+          title="Your vote"
+          description="General Assembly, August 2026"
+          footer="Any Sandbox member can see this vote by entering the receipt code at vote.sandbox.is. Keep this paper private."
+        >
+          <DetailList
+            items={[
+              { label: "1. Pizza on Fridays", value: "Yes" },
+              { label: "Receipt code", value: <span className="font-mono">FQ63-WG8P-SCBZ-CM84-CWRJ</span> },
+            ]}
+          />
+        </PrintPage>
       </Block>
 
       <Block id="controls" title="Controls">

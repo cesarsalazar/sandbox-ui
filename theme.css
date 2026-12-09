@@ -401,3 +401,21 @@
     animation: sbx-pop-in 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 }
+
+/* ---------- Printing ----------
+   A PrintPage is hidden on screen. While one is on the page, printing shows
+   it alone: everything else in <body> is left off the paper. */
+.sbx-print {
+  display: none;
+}
+@media print {
+  body:has(> .sbx-print) > :not(.sbx-print) {
+    display: none !important;
+  }
+  body:has(> .sbx-print) {
+    background: none;
+  }
+  .sbx-print {
+    display: flex;
+  }
+}

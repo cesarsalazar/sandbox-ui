@@ -117,6 +117,12 @@ import { Button, Card, PageHeader } from "sandbox-ui";
   the close button is the only way out.
 - **Phones get what a phone is for.** Admin screens (tables, bulk actions)
   stay on desktop; don't build phone versions of them.
+- **Printing goes through `PrintPage`.** It says what goes on paper: the
+  logo and app name, a title, the content (a `DetailList`, usually) and a
+  closing line. Printing then prints it alone, in light colours, whatever
+  else is on screen, dialogs included. `PrintButton` opens the print dialog.
+  Leave on the paper only what it is for: no buttons, and nothing personal
+  the printout doesn't need.
 - If an app needs something that isn't here, add it here rather than to the app.
 
 ## What's in it
@@ -142,6 +148,7 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `SegmentedControl` | two to four views of one list: Active and Archived |
 | `SearchInput`, `Pagination` | finding and paging through long lists |
 | `CopyButton`, `CopyIconButton`, `CopyText`, `Skeleton` | copying a value: a button, an icon for row actions, a value whose icon appears on hover; grey shapes while content loads |
+| `PrintPage`, `PrintButton` | what a page prints, alone and in light colours, and the button that prints it |
 | `ToastProvider`, `useToast` | short confirmations: "Link copied", "Saved" |
 | `SideNav`, `SideNavGroup`, `SideNavItem`, `SideNavSubItem`, `SideNavLayout` | navigation down the left side, for apps with many sections; groups under small headings, and links to other apps |
 | `TabBar`, `TabBarItem` | the tabs at the bottom of a phone: a floating capsule on iPhone, a full-width bar on Android |
