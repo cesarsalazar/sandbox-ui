@@ -7,6 +7,11 @@ import { XIcon } from "./icons";
 import { Field, Input } from "./field";
 import { cx } from "./cx";
 
+// The dialogs open now, the last on top. Back and Escape close only the top
+// one, so a dialog opened from another (a confirm, a picker) closes alone.
+const openDialogs: object[] = [];
+const isTop = (dialog: object) => openDialogs[openDialogs.length - 1] === dialog;
+
 // While a dialog is open: the page behind it stays put, Escape closes it, and
 // on a phone the back button or gesture closes it instead of leaving the page.
 // The history entry waits a tick so React's double run in development doesn't
@@ -17,11 +22,15 @@ function useDialogBehaviour(onClose: () => void) {
     close.current = onClose;
   });
   useEffect(() => {
+    const me = {};
+    openDialogs.push(me);
     const root = document.documentElement;
     const overflow = root.style.overflow;
     root.style.overflow = "hidden";
     let pushedAt: string | null = null;
     const onPop = () => {
+      // A dialog above this one taking back its own entry, not someone going back.
+      if (quietSteps > 0 || !isTop(me)) return;
       pushedAt = null;
       close.current();
     };
@@ -31,10 +40,11 @@ function useDialogBehaviour(onClose: () => void) {
       pushedAt = window.location.href;
     });
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close.current();
+      if (e.key === "Escape" && isTop(me)) close.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
+      openDialogs.splice(openDialogs.indexOf(me), 1);
       clearTimeout(timer);
       root.style.overflow = overflow;
       window.removeEventListener("keydown", onKey);
@@ -45,6 +55,10 @@ function useDialogBehaviour(onClose: () => void) {
     };
   }, []);
 }
+
+// How many quiet steps back are on their way. A dialog still open underneath
+// hears each one land, and has to know it isn't a back gesture.
+let quietSteps = 0;
 
 // Takes back the dialog's history entry without the page noticing. The step
 // back lands on the same page, so a router listening for back and forward
@@ -73,6 +87,7 @@ function stepBackQuietly() {
   const settle = () => {
     if (settled) return;
     settled = true;
+    quietSteps--;
     clearTimeout(fallback);
     window.removeEventListener("popstate", landed);
     if (stateOf) Object.defineProperty(PopStateEvent.prototype, "state", stateOf);
@@ -81,10 +96,13 @@ function stepBackQuietly() {
     for (const run of waiting) run();
   };
   const landed = (e: PopStateEvent) => {
-    // Listeners added after this one (another open dialog's) don't see it.
+    // Listeners added after this one don't see it. Those added before, like
+    // a dialog still open underneath, have already run, and ignored it
+    // because quietSteps was up.
     e.stopImmediatePropagation();
     settle();
   };
+  quietSteps++;
   window.addEventListener("popstate", landed);
   if (stateOf) Object.defineProperty(PopStateEvent.prototype, "state", { ...stateOf, get: () => null });
   history.pushState = deferPush;

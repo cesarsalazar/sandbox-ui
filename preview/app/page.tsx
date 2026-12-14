@@ -80,6 +80,10 @@ export default function Preview() {
   const [page, setPage] = useState(3);
   const [dialog, setDialog] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  // A dialog opened from another: picking closes only the one on top.
+  const [outer, setOuter] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
   const flip = (t: "light" | "dark") => {
     setTheme(t);
     document.documentElement.dataset.theme = t;
@@ -189,6 +193,9 @@ export default function Preview() {
           <Button onClick={() => setDialog(true)}>Open a dialog</Button>
           <Button variant="secondary" onClick={() => setConfirm(true)}>
             Ask to confirm
+          </Button>
+          <Button variant="secondary" onClick={() => { setPicked([]); setOuter(true); }}>
+            Stacked dialogs
           </Button>
           <Button variant="secondary" onClick={() => toast("Link copied")}>
             Show a toast
@@ -349,6 +356,42 @@ export default function Preview() {
         }
       >
         <Field label="Name">{(f) => <Input id={f.id} defaultValue="Amsterdam" autoFocus />}</Field>
+      </Dialog>
+      <Dialog
+        open={outer}
+        onClose={() => setOuter(false)}
+        title="Edit question"
+        description="Add document opens a second dialog on top. Picking one, Escape or back closes only that one."
+        footer={
+          <DialogActions>
+            <Button variant="ghost" onClick={() => setOuter(false)}>
+              Cancel
+            </Button>
+            <Button onClick={() => { setOuter(false); toast("Question saved", "success"); }}>Save</Button>
+          </DialogActions>
+        }
+      >
+        <Field label="Title">{(f) => <Input id={f.id} defaultValue="Approve the 2027 budget" />}</Field>
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium text-ink">Documents</p>
+          {picked.length ? <p className="text-[15px] text-ink">{picked.join(", ")}</p> : null}
+          <div>
+            <Button variant="secondary" size="sm" onClick={() => setPicking(true)}>
+              Add document
+            </Button>
+          </div>
+        </div>
+        <Dialog open={picking} onClose={() => setPicking(false)} title="Add a document" size="sm">
+          <div className="flex flex-col gap-2">
+            {["budget-2027.pdf", "nihal-ahmed.pdf", "agenda.pdf"]
+              .filter((d) => !picked.includes(d))
+              .map((d) => (
+                <Button key={d} variant="secondary" onClick={() => { setPicked((p) => [...p, d]); setPicking(false); }}>
+                  {d}
+                </Button>
+              ))}
+          </div>
+        </Dialog>
       </Dialog>
       <ConfirmDialog
         open={confirm}
