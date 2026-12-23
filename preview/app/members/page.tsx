@@ -7,16 +7,18 @@ import { UserPlus } from "../icons";
 import { PEOPLE } from "../people";
 
 // The directory, as members has it: cards on desktop, a list of people on a
-// phone. ?install=1 shows the Add to Home Screen prompt a phone browser gets.
+// phone. ?install=1 shows the Add to Home Screen prompt a phone browser gets:
+// an iPhone's Safari steps, or Android's with ?platform=android.
 export default function Directory() {
   const install = useQuery("install") !== null;
+  const android = useQuery("platform") === "android";
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const shown = PEOPLE.filter((p) => `${p.first} ${p.last} ${p.place ?? ""}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <AppShell active="members">
       <LargeTitle>Members</LargeTitle>
-      {install && <InstallPrompt platform="ios" appName="Sandbox" className="mt-4 md:hidden" />}
+      {install && <InstallPrompt platform={android ? "android" : "ios"} appName="Sandbox" className="mt-4 md:hidden" />}
       <PageHeader
         className="max-md:hidden"
         title="Members"

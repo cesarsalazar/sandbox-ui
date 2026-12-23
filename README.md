@@ -192,7 +192,8 @@ other app. For an app to do that well:
    `platformFromUserAgent(headers().get("user-agent"))`.
 5. **Screens.** Before signing in, the app opens on a `WelcomeScreen`. Signed
    in, in a phone's browser, show `InstallPrompt` once near the top of the
-   first screen. Give every screen `pt-safe`/`pb-safe` room (`LargeTitle`,
+   first screen. It tells an iPhone from Android itself; pass `platform`
+   only to force one, as the preview does. Give every screen `pt-safe`/`pb-safe` room (`LargeTitle`,
    `PhoneBar` and `TabBar` already do).
 
 ## Preview

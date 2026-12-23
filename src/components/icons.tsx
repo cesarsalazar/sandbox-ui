@@ -50,6 +50,7 @@ export const PencilIcon = make(
 // iOS's own share symbol, which the Add to Home Screen steps point at.
 export const ShareIcon = make(["M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", "M16 6l-4-4-4 4", "M12 2v13"], "ShareIcon");
 export const PlusSquareIcon = make(["M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z", "M8 12h8", "M12 8v8"], "PlusSquareIcon");
+export const MoreIcon = make(["M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0", "M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0", "M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"], "MoreIcon");
 export const WifiOffIcon = make(
   ["M12 20h.01", "M8.5 16.43a5 5 0 0 1 7 0", "M2 8.82a15 15 0 0 1 4.17-2.65", "M10.66 5c4.01-.36 8.14.9 11.34 3.76", "M16.85 11.25a10 10 0 0 1 2.22 1.68", "M5 12.86a10 10 0 0 1 5.17-2.69", "m2 2 20 20"],
   "WifiOffIcon",

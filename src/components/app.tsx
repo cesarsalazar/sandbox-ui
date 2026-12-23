@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Flower, Logo } from "./logo";
 import { IconButton } from "./button";
-import { PlusSquareIcon, ShareIcon, WifiOffIcon, XIcon } from "./icons";
+import { CheckIcon, MoreIcon, PlusSquareIcon, ShareIcon, WifiOffIcon, XIcon } from "./icons";
 import { cx } from "./cx";
 import type { Platform } from "../pwa";
 
@@ -125,23 +125,38 @@ export function WelcomeAction({ href, onClick, children }: { href?: string; onCl
 
 const DISMISSED = "sbx-install-dismissed";
 
+// Which steps to show: Safari on an iPhone, another browser on an iPhone
+// (Chrome, Firefox, an app's own browser), or Android. iPads never see the
+// card, which is for phones (it's hidden from md up), so they aren't here.
+type InstallSteps = "safari" | "iphone-browser" | "android";
+
+function installSteps(userAgent: string): InstallSteps {
+  if (!/iPhone|iPod/.test(userAgent)) return "android";
+  return /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram/.test(userAgent) ? "iphone-browser" : "safari";
+}
+
 // Asks someone using the app in their phone's browser to add it to their home
 // screen, where it opens full screen like any other app. Shows only on a phone,
 // only in the browser (never once installed), and not again after they close
-// it. On Android it offers the system's install prompt when the browser has
-// one; on iPhone it shows the two steps in Safari, since iPhones have no
-// install button.
-export function InstallPrompt({ platform, appName, className }: { platform: Platform; appName: string; className?: string }) {
+// it. It tells an iPhone from Android itself. On Android it offers the
+// system's install prompt when the browser has one; on an iPhone, which has no
+// install button, it shows the steps: Safari's as of iOS 26, where Share is in
+// the ⋯ menu beside the address bar and the Add to Home Screen sheet has an
+// Open as Web App switch that must stay on to open full screen. platform
+// forces iPhone (Safari) or Android steps, for previews.
+export function InstallPrompt({ platform, appName, className }: { platform?: Platform; appName: string; className?: string }) {
   const standalone = useStandalone();
   const { available, install } = useInstallPrompt();
   const [dismissed, setDismissed] = useState(true);
+  const [steps, setSteps] = useState<InstallSteps>("android");
   useEffect(() => {
+    setSteps(platform ? (platform === "ios" ? "safari" : "android") : installSteps(navigator.userAgent));
     try {
       setDismissed(localStorage.getItem(DISMISSED) === "1");
     } catch {
       setDismissed(false);
     }
-  }, []);
+  }, [platform]);
   if (standalone || dismissed) return null;
   const close = () => {
     setDismissed(true);
@@ -149,6 +164,7 @@ export function InstallPrompt({ platform, appName, className }: { platform: Plat
       localStorage.setItem(DISMISSED, "1");
     } catch {}
   };
+  const b = (text: string) => <span className="font-semibold">{text}</span>;
 
   return (
     <aside className={cx("rounded-card border border-line bg-surface p-4 shadow-card md:hidden", className)}>
@@ -164,25 +180,27 @@ export function InstallPrompt({ platform, appName, className }: { platform: Plat
           <XIcon size={18} />
         </IconButton>
       </div>
-      {platform === "ios" ? (
-        <ol className="mt-4 flex flex-col gap-2.5 border-t border-line pt-4 text-[15px] text-ink">
-          <li className="flex items-center gap-3">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sunken text-brand-ink">
-              <ShareIcon size={17} />
-            </span>
-            <span>
-              Tap <span className="font-semibold">Share</span> in Safari’s toolbar
-            </span>
-          </li>
-          <li className="flex items-center gap-3">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sunken text-brand-ink">
-              <PlusSquareIcon size={17} />
-            </span>
-            <span>
-              Choose <span className="font-semibold">Add to Home Screen</span>
-            </span>
-          </li>
-        </ol>
+      {steps === "safari" ? (
+        <InstallStepList>
+          <InstallStep icon={<MoreIcon size={17} />}>
+            Tap {b("⋯")} beside the address bar, then {b("Share")}
+          </InstallStep>
+          <InstallStep icon={<PlusSquareIcon size={17} />}>
+            Choose {b("Add to Home Screen")}. Not there? Tap {b("View More")}
+          </InstallStep>
+          <InstallStep icon={<CheckIcon size={17} />}>
+            Keep {b("Open as Web App")} on, and tap {b("Add")}
+          </InstallStep>
+        </InstallStepList>
+      ) : steps === "iphone-browser" ? (
+        <InstallStepList>
+          <InstallStep icon={<ShareIcon size={17} />}>
+            Tap {b("Share")} in your browser
+          </InstallStep>
+          <InstallStep icon={<PlusSquareIcon size={17} />}>
+            Choose {b("Add to Home Screen")}. Not there? Open this page in Safari
+          </InstallStep>
+        </InstallStepList>
       ) : available ? (
         <button
           type="button"
@@ -193,11 +211,23 @@ export function InstallPrompt({ platform, appName, className }: { platform: Plat
         </button>
       ) : (
         <p className="mt-4 border-t border-line pt-4 text-[15px] text-ink">
-          Open your browser’s menu <span className="font-semibold">⋮</span> and choose{" "}
-          <span className="font-semibold">Install app</span> or <span className="font-semibold">Add to Home screen</span>.
+          Open your browser’s menu {b("⋮")} and choose {b("Install app")} or {b("Add to Home screen")}.
         </p>
       )}
     </aside>
+  );
+}
+
+function InstallStepList({ children }: { children: ReactNode }) {
+  return <ol className="mt-4 flex flex-col gap-2.5 border-t border-line pt-4 text-[15px] text-ink">{children}</ol>;
+}
+
+function InstallStep({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <li className="flex items-center gap-3">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sunken text-brand-ink">{icon}</span>
+      <span>{children}</span>
+    </li>
   );
 }
 
