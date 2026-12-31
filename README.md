@@ -163,6 +163,7 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `PhoneBar`, `PhoneBarBack`, `PhoneBarClose`, `PhoneBarAction`, `LargeTitle` | the top of a phone screen |
 | `RowGroup`, `Row`, `SwitchRow` | a phone's settings and choices |
 | `PhotoViewer` | a photo shown whole, on black |
+| `PullToRefresh` | pulling a phone screen down from the top to refresh it: a refresh icon comes down with it and spins until `onRefresh` is done |
 | `WelcomeScreen`, `WelcomeAction` | the first screen of the installed app, before signing in |
 | `InstallPrompt` | asks phone users in the browser to add the app to their home screen |
 | `OfflineScreen`, `OfflineBanner`, `ServiceWorker` | working without a connection |

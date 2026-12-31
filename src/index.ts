@@ -37,6 +37,7 @@ export { ToastProvider, useToast } from "./components/toast";
 // Navigation
 export { SideNav, SideNavItem, SideNavSubItem, SideNavLayout } from "./components/side-nav";
 export { SideNavGroup } from "./components/side-nav-group";
+export { PullToRefresh } from "./components/pull-to-refresh";
 export {
   TabBar,
   TabBarItem,
@@ -83,6 +84,7 @@ export {
   ShareIcon,
   GlobeIcon,
   PlusIcon,
+  RefreshIcon,
 } from "./components/icons";
 
 // Kept on the phone between launches: lists, and people's photos.
