@@ -167,6 +167,7 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `WelcomeScreen`, `WelcomeAction` | the first screen of the installed app, before signing in |
 | `InstallPrompt` | asks phone users in the browser to add the app to their home screen |
 | `OfflineScreen`, `OfflineBanner`, `ServiceWorker` | working without a connection |
+| `NoLongPressMenus` | long presses as in a native app: on a phone, no link preview, menu or text selection outside fields |
 | `useStandalone`, `useOnline`, `useInstallPrompt` | is the app installed, is there a connection, can Android install it |
 
 Components that are links take `as`, so an app can pass Next.js's `Link`

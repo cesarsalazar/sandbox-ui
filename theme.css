@@ -493,6 +493,21 @@
   }
 }
 
+/* Long presses as in a native app (NoLongPressMenus): on a touch screen, no
+   link preview, callout or text selection, except in fields. */
+@media (pointer: coarse) {
+  html[data-no-long-press] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  html[data-no-long-press] :is(input, textarea, [contenteditable]) {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 /* Motion. Everything here respects reduced motion. */
 @keyframes sbx-sheet-in {
   from {

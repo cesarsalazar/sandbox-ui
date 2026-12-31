@@ -60,6 +60,7 @@ export {
   OfflineScreen,
   OfflineBanner,
   ServiceWorker,
+  NoLongPressMenus,
   useStandalone,
   useOnline,
   useInstallPrompt,

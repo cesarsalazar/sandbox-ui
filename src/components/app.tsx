@@ -271,6 +271,29 @@ export function OfflineBanner() {
 
 // ---------------------------------------------------------------- service worker
 
+// Long presses behave as in a native app: on a phone, holding a link, a
+// photo or text opens no preview, menu or selection (iPhone's link preview
+// and Copy/Share menu, Android's link menu). Fields keep theirs, so text can
+// still be selected and pasted where it's typed. Put it once in the root
+// layout of an app that wants it; desktop and mouse use are unchanged.
+export function NoLongPressMenus() {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-no-long-press", "");
+    if (!window.matchMedia("(pointer: coarse)").matches) return () => root.removeAttribute("data-no-long-press");
+    const block = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.("input, textarea, [contenteditable]")) return;
+      e.preventDefault();
+    };
+    document.addEventListener("contextmenu", block);
+    return () => {
+      root.removeAttribute("data-no-long-press");
+      document.removeEventListener("contextmenu", block);
+    };
+  }, []);
+  return null;
+}
+
 // Registers the app's service worker (public/sw.js, copied from
 // sandbox-ui/pwa/sw.js) so the offline page works. Put it once in the root
 // layout. Off in development, where it would get in the way of reloading.
