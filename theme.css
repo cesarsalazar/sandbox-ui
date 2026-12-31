@@ -78,6 +78,8 @@
   color-scheme: light;
   --paper: #fffffa; /* the page */
   --surface: #ffffff; /* cards, fields */
+  --glass-edge: rgb(255 255 255 / 0.75); /* the light caught by glass's edge */
+  --glass-lens: color-mix(in srgb, var(--surface) 60%, transparent);
   --sunken: #f5f5ef; /* wells, table headers */
   --ink: #0a0a0a; /* text */
   --ink-muted: #5c5c66; /* secondary text */
@@ -118,6 +120,8 @@
     color-scheme: dark;
     --paper: #0b0b12;
     --surface: #14141d;
+    --glass-edge: rgb(255 255 255 / 0.16);
+    --glass-lens: rgb(255 255 255 / 0.12);
     --sunken: #101018;
     --ink: #f4f4ee;
     --ink-muted: #a6a6b2;
@@ -158,6 +162,8 @@
   color-scheme: dark;
   --paper: #0b0b12;
   --surface: #14141d;
+  --glass-edge: rgb(255 255 255 / 0.16);
+  --glass-lens: rgb(255 255 255 / 0.12);
   --sunken: #101018;
   --ink: #f4f4ee;
   --ink-muted: #a6a6b2;
@@ -194,6 +200,8 @@
   color-scheme: light;
   --paper: #fffffa;
   --surface: #ffffff;
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-lens: color-mix(in srgb, var(--surface) 60%, transparent);
   --sunken: #f5f5ef;
   --ink: #0a0a0a;
   --ink-muted: #5c5c66;
@@ -392,6 +400,97 @@
 @utility px-safe {
   padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
   padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+/* Glass, as iOS 26 draws its bars: mostly clear, the page blurred behind,
+   and an edge that catches the light, brightest along the top. With reduced
+   transparency it's solid. */
+.sbx-glass {
+  background: color-mix(in srgb, var(--surface) 42%, transparent);
+  backdrop-filter: blur(14px) saturate(1.9) brightness(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 0 0 0.5px var(--glass-edge),
+    inset 0 -1px 1px color-mix(in srgb, var(--glass-edge) 35%, transparent),
+    0 10px 30px -10px rgb(17 17 42 / 0.3),
+    0 1px 3px rgb(17 17 42 / 0.08);
+}
+/* The current tab's lens: a smaller, brighter piece of glass on the bar. */
+.sbx-glass-lens {
+  background: var(--glass-lens);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--glass-edge) 60%, transparent),
+    0 2px 8px -2px rgb(17 17 42 / 0.16);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sbx-glass {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* iPhone's tab bar (TabBar): the lens under the current tab springs from tab
+   to tab and follows a dragging finger; scrolled down, the bar shrinks to
+   the current tab's icon. */
+.sbx-tabs {
+  --sbx-spring: cubic-bezier(0.34, 1.25, 0.64, 1);
+  right: 1.25rem;
+  transition: right 460ms var(--sbx-spring);
+}
+.sbx-tabs > a {
+  transition:
+    flex-grow 460ms var(--sbx-spring),
+    opacity 200ms ease,
+    color 150ms ease;
+}
+.sbx-tabs > a[data-over] {
+  color: var(--brand-ink);
+}
+.sbx-tabs .sbx-tab-label {
+  max-height: 14px;
+  transition:
+    opacity 200ms ease,
+    max-height 300ms ease;
+}
+.sbx-tabs-lens {
+  transition:
+    transform 460ms var(--sbx-spring),
+    width 460ms var(--sbx-spring),
+    opacity 200ms ease;
+}
+.sbx-tabs-lens[data-dragging] {
+  transition:
+    transform 90ms ease-out,
+    width 460ms var(--sbx-spring);
+}
+.sbx-tabs[data-minimized] {
+  right: calc(100% - 1.25rem - 64px);
+}
+.sbx-tabs[data-minimized] > a {
+  gap: 0;
+}
+.sbx-tabs[data-minimized] > a:not([aria-current="page"]) {
+  flex-grow: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.sbx-tabs[data-minimized] .sbx-tab-label {
+  max-height: 0;
+  opacity: 0;
+}
+.sbx-tabs[data-minimized] .sbx-tabs-lens {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sbx-tabs,
+  .sbx-tabs > a,
+  .sbx-tab-label,
+  .sbx-tabs-lens {
+    transition: none;
+  }
 }
 
 /* Motion. Everything here respects reduced motion. */

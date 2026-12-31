@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ElementType, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ElementType, type ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "./icons";
 import { cx } from "./cx";
 import type { Platform } from "../pwa";
@@ -13,17 +13,206 @@ import type { Platform } from "../pwa";
 // behind the current tab's icon. Choose with `platform` (see
 // platformFromUserAgent in pwa.ts). Phones only; desktop has the SideNav.
 export function TabBar({ platform, children, className }: { platform: Platform; children: ReactNode; className?: string }) {
+  if (platform === "ios") return <GlassTabBar className={className}>{children}</GlassTabBar>;
   return (
     <nav
       data-platform={platform}
+      className={cx("group/tabs fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface/95 pb-safe backdrop-blur-xl md:hidden", className)}
+    >
+      {children}
+    </nav>
+  );
+}
+
+// How far a finger moves on the bar before it's dragging the lens, not
+// tapping a tab; and how far the page scrolls before the bar shrinks.
+const DRAG_PX = 8;
+const SHRINK_AFTER_PX = 120;
+const SCROLL_STEP_PX = 8;
+
+function reducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// iPhone's tab bar as iOS 26 draws it, in Liquid Glass, and as it behaves:
+// - The current tab sits in a lens of brighter glass that slides with a
+//   spring to the next tab, stretching as it goes.
+// - Touching the bar swells the lens; sliding along it carries the lens from
+//   tab to tab, and letting go opens the tab under it.
+// - Scrolling down shrinks the bar to the current tab's icon in a small
+//   capsule; scrolling up, or tapping it, brings it back.
+// - Tapping the tab you're on takes its screen back to the top.
+// The tabs are TabBarItems; the current one is the one marked active.
+function GlassTabBar({ children, className }: { children: ReactNode; className?: string }) {
+  const nav = useRef<HTMLElement>(null);
+  const stretch = useRef<HTMLSpanElement>(null);
+  // The current tab's place on the bar, and which tab it is (its address).
+  const [lens, setLens] = useState<{ x: number; w: number; tab: string } | null>(null);
+  const [pressed, setPressed] = useState(false);
+  // Where the finger is along the bar while dragging, in the bar's pixels.
+  const [dragX, setDragX] = useState<number | null>(null);
+  const [minimized, setMinimized] = useState(false);
+  const touch = useRef<{ id: number; x: number; dragging: boolean } | null>(null);
+  const over = useRef<HTMLElement | null>(null);
+  // A drag's own click on the tab it ended on goes through; the browser's
+  // click that follows a drag doesn't.
+  const passClick = useRef(false);
+  const afterDrag = useRef(false);
+
+  const tabs = () => Array.from(nav.current?.querySelectorAll<HTMLElement>(":scope > a, :scope > [data-tab]") ?? []);
+
+  // Where the current tab is, for the lens. Measured after every render (the
+  // current tab may have changed) and whenever the bar changes size.
+  const measure = useCallback(() => {
+    const current = nav.current?.querySelector<HTMLElement>(':scope > [aria-current="page"]');
+    const next = current ? { x: current.offsetLeft, w: current.offsetWidth, tab: current.getAttribute("href") ?? "" } : null;
+    setLens((was) => (was?.x === next?.x && was?.w === next?.w && was?.tab === next?.tab ? was : next));
+  }, []);
+  useLayoutEffect(measure);
+  useEffect(() => {
+    if (!nav.current || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(measure);
+    watch.observe(nav.current);
+    return () => watch.disconnect();
+  }, [measure]);
+
+  // Another tab opened: the lens stretches on its way there, and a shrunk
+  // bar opens again.
+  const tab = lens?.tab ?? null;
+  const lastTab = useRef(tab);
+  useEffect(() => {
+    if (tab === lastTab.current) return;
+    const from = lastTab.current;
+    lastTab.current = tab;
+    setMinimized(false);
+    if (from !== null && tab !== null && !reducedMotion()) {
+      stretch.current?.animate(
+        [{ transform: "scale(1, 1)" }, { transform: "scale(1.22, 0.88)", offset: 0.35 }, { transform: "scale(1, 1)" }],
+        { duration: 460, easing: "ease-out" }
+      );
+    }
+  }, [tab]);
+
+  // Scrolling down shrinks the bar; scrolling up brings it back.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const moved = y - last;
+      if (Math.abs(moved) < SCROLL_STEP_PX) return;
+      last = y;
+      if (moved > 0 && y > SHRINK_AFTER_PX) setMinimized(!!nav.current?.querySelector(':scope > [aria-current="page"]'));
+      else if (moved < 0) setMinimized(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const tabAt = (clientX: number) =>
+    tabs().find((t) => {
+      const r = t.getBoundingClientRect();
+      return clientX >= r.left && clientX < r.right;
+    }) ?? null;
+  const markOver = (tab: HTMLElement | null) => {
+    if (over.current === tab) return;
+    over.current?.removeAttribute("data-over");
+    tab?.setAttribute("data-over", "");
+    over.current = tab;
+  };
+  const endTouch = () => {
+    touch.current = null;
+    markOver(null);
+    setPressed(false);
+    setDragX(null);
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (minimized || !e.isPrimary || e.button !== 0) return;
+    touch.current = { id: e.pointerId, x: e.clientX, dragging: false };
+    setPressed(true);
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const t = touch.current;
+    if (!t || t.id !== e.pointerId || !nav.current) return;
+    if (!t.dragging) {
+      if (Math.abs(e.clientX - t.x) < DRAG_PX) return;
+      t.dragging = true;
+      nav.current.setPointerCapture(e.pointerId);
+    }
+    setDragX(e.clientX - nav.current.getBoundingClientRect().left);
+    markOver(tabAt(e.clientX));
+  };
+  const onPointerUp = (e: React.PointerEvent<HTMLElement>) => {
+    const t = touch.current;
+    if (!t || t.id !== e.pointerId) return;
+    const target = t.dragging ? tabAt(e.clientX) : null;
+    const dragged = t.dragging;
+    endTouch();
+    if (!dragged) return;
+    afterDrag.current = true;
+    setTimeout(() => (afterDrag.current = false), 400);
+    if (target) {
+      passClick.current = true;
+      target.click();
+      passClick.current = false;
+    }
+  };
+
+  const onClickCapture = (e: React.MouseEvent<HTMLElement>) => {
+    if (passClick.current) return;
+    const stop = () => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    if (afterDrag.current) return stop();
+    if (minimized) {
+      stop();
+      setMinimized(false);
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // The tab you're on: back to the top of its screen. On a screen further
+    // in (someone's page under Members), the tab goes to its first screen.
+    const link = (e.target as Element).closest("a");
+    if (link?.getAttribute("aria-current") === "page" && new URL(link.href, location.href).pathname === location.pathname) {
+      stop();
+      window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
+    }
+  };
+
+  // While dragging, the lens is centred under the finger, inside the bar.
+  const width = nav.current?.clientWidth ?? 0;
+  const lensX =
+    lens && dragX !== null ? Math.max(4, Math.min(width - lens.w - 4, dragX - lens.w / 2)) : (lens?.x ?? 0);
+  return (
+    <nav
+      ref={nav}
+      data-platform="ios"
+      data-own-drag
+      data-minimized={minimized || undefined}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={endTouch}
+      onClickCapture={onClickCapture}
       className={cx(
-        "group/tabs fixed z-40 flex md:hidden",
-        platform === "ios"
-          ? "inset-x-5 bottom-[max(10px,calc(env(safe-area-inset-bottom,0px)-10px))] rounded-[34px] bg-surface/75 p-1 shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.6),0_8px_28px_-8px_rgb(17_17_42/0.28),0_1px_3px_rgb(17_17_42/0.08)] backdrop-blur-2xl backdrop-saturate-[1.8]"
-          : "inset-x-0 bottom-0 border-t border-line bg-surface/95 pb-safe backdrop-blur-xl",
-        className,
+        "sbx-glass sbx-tabs group/tabs fixed left-5 z-40 flex touch-none select-none rounded-[34px] p-1 md:hidden",
+        "bottom-[max(10px,calc(env(safe-area-inset-bottom,0px)-10px))]",
+        className
       )}
     >
+      {lens && (
+        <span
+          aria-hidden
+          className="sbx-tabs-lens pointer-events-none absolute top-1 left-0 h-[54px]"
+          data-dragging={dragX !== null || undefined}
+          style={{ width: lens.w, transform: `translateX(${lensX}px)` }}
+        >
+          <span className={cx("block size-full transition-transform duration-200", pressed && "scale-[1.12]")}>
+            <span ref={stretch} className="sbx-glass-lens block size-full rounded-[27px]" />
+          </span>
+        </span>
+      )}
       {children}
     </nav>
   );
@@ -50,11 +239,12 @@ export function TabBarItem({
       href={href}
       onClick={onClick}
       aria-current={active ? "page" : undefined}
+      draggable={false}
       className={cx(
-        "flex flex-1 flex-col items-center justify-center gap-0.5 transition-colors",
+        "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 transition-colors",
         "group-data-[platform=ios]/tabs:h-[54px] group-data-[platform=ios]/tabs:rounded-[27px] group-data-[platform=ios]/tabs:text-[10px]",
         "group-data-[platform=android]/tabs:h-16 group-data-[platform=android]/tabs:text-xs",
-        active ? "font-semibold text-brand-ink group-data-[platform=ios]/tabs:bg-brand-soft" : "text-ink-muted",
+        active ? "font-semibold text-brand-ink" : "text-ink-muted",
       )}
     >
       <span
@@ -66,7 +256,7 @@ export function TabBarItem({
       >
         {icon}
       </span>
-      {children}
+      <span className="sbx-tab-label">{children}</span>
     </LinkComponent>
   );
 }

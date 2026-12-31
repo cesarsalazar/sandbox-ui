@@ -16,6 +16,8 @@ const MAX = 120;
 // done. Wrap a screen's content in it. Touch only; a mouse or a keyboard
 // never sees it, so a screen needs no other way in for that reason alone.
 // The browser's own pull-to-refresh is turned off while it's on the page.
+// A touch that starts on an element marked data-own-drag (the tab bar) is
+// left to it.
 export function PullToRefresh({
   onRefresh,
   children,
@@ -29,7 +31,7 @@ export function PullToRefresh({
   const [refreshing, setRefreshing] = useState(false);
   // A finger is on the page and pulling: the page follows it with no easing.
   const [dragging, setDragging] = useState(false);
-  const start = useRef<number | null>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
   const pulled = useRef(0);
   const busy = useRef(false);
   const refresh = useRef(onRefresh);
@@ -43,14 +45,19 @@ export function PullToRefresh({
     root.style.overscrollBehaviorY = "contain";
 
     const down = (e: TouchEvent) => {
-      start.current = !busy.current && window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0]!.clientY : null;
+      // Not from a control that takes its own drags, like the tab bar.
+      const own = (e.target as Element | null)?.closest?.("[data-own-drag]");
+      const t = e.touches[0];
+      start.current = !busy.current && !own && window.scrollY <= 0 && e.touches.length === 1 && t ? { x: t.clientX, y: t.clientY } : null;
     };
     const move = (e: TouchEvent) => {
       if (start.current === null) return;
       const touch = e.touches[0];
       if (!touch) return;
-      const dy = touch.clientY - start.current;
-      if (dy <= 0 || window.scrollY > 0) {
+      const dy = touch.clientY - start.current.y;
+      const dx = touch.clientX - start.current.x;
+      // Down, more than sideways, from the top of the page.
+      if (dy <= 0 || Math.abs(dx) > dy || window.scrollY > 0) {
         if (pulled.current) setPull((pulled.current = 0));
         return;
       }
