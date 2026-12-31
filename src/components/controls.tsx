@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, SearchIcon } from "./icons";
 import { buttonClass, iconButtonClass, type ButtonVariant } from "./button";
 import { cx } from "./cx";
@@ -106,6 +106,44 @@ export function Pagination({
         Next <ChevronRightIcon size={16} />
       </button>
     </nav>
+  );
+}
+
+// The end of a list that grows as it's scrolled (a phone's alternative to
+// Pagination): when the end comes near, onMore is asked for the next rows.
+// The button is there for keyboards and screen readers, and in case the
+// browser can't tell it's near the end. Nothing shows once all are shown.
+export function LoadMore({
+  shown,
+  total,
+  onMore,
+  className,
+}: {
+  shown: number;
+  total: number;
+  onMore: () => void;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const more = shown < total;
+  // A new watcher each time the list grows: one that starts near the end
+  // reports it at once, so a screen tall enough for two batches gets both.
+  useEffect(() => {
+    const end = ref.current;
+    if (!more || !end || typeof IntersectionObserver === "undefined") return;
+    const watcher = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && onMore(), {
+      rootMargin: "0px 0px 800px 0px",
+    });
+    watcher.observe(end);
+    return () => watcher.disconnect();
+  }, [more, shown, onMore]);
+  if (!more) return null;
+  return (
+    <div ref={ref} className={cx("flex justify-center", className)}>
+      <button type="button" className={buttonClass({ variant: "secondary", size: "sm" })} onClick={onMore}>
+        Show more
+      </button>
+    </div>
   );
 }
 

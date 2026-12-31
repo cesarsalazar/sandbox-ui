@@ -1,19 +1,24 @@
 "use client";
 
-import { useState } from "react";
-import { Button, InstallPrompt, LargeTitle, MemberCard, MemberGrid, PageHeader, Pagination, PersonList, PersonRow, SearchInput, Select } from "../../../src";
+import { useCallback, useState } from "react";
+import { Button, InstallPrompt, LargeTitle, LoadMore, MemberCard, MemberGrid, PageHeader, Pagination, PersonList, PersonRow, SearchInput, Select } from "../../../src";
 import { AppShell, useQuery } from "../shell";
 import { UserPlus } from "../icons";
 import { PEOPLE } from "../people";
 
 // The directory, as members has it: cards on desktop, a list of people on a
-// phone. ?install=1 shows the Add to Home Screen prompt a phone browser gets:
+// phone, growing as it scrolls. ?install=1 shows the Add to Home Screen prompt a phone browser gets:
 // an iPhone's Safari steps, or Android's with ?platform=android.
+const BATCH = 6;
+
 export default function Directory() {
   const install = useQuery("install") !== null;
   const android = useQuery("platform") === "android";
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
+  // A phone shows a few at a time and more as it scrolls, as members' 50.
+  const [onPhone, setOnPhone] = useState(BATCH);
+  const more = useCallback(() => setOnPhone((n) => n + BATCH), []);
   const shown = PEOPLE.filter((p) => `${p.first} ${p.last} ${p.place ?? ""}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <AppShell active="members">
@@ -46,10 +51,11 @@ export default function Directory() {
         </div>
       </div>
       <PersonList className="mt-3 md:hidden">
-        {shown.map((p) => (
+        {shown.slice(0, onPhone).map((p) => (
           <PersonRow key={p.first + p.last} href="#" name={`${p.first} ${p.last}`} role={p.role} place={p.place} former={p.former} />
         ))}
       </PersonList>
+      <LoadMore className="mt-4 md:hidden" shown={Math.min(onPhone, shown.length)} total={shown.length} onMore={more} />
       <MemberGrid className="mt-6 max-md:hidden">
         {shown.map((p) => (
           <MemberCard
@@ -64,7 +70,7 @@ export default function Directory() {
           />
         ))}
       </MemberGrid>
-      <Pagination className="mt-8" page={page} pages={36} onChange={setPage} />
+      <Pagination className="mt-8 max-md:hidden" page={page} pages={36} onChange={setPage} />
     </AppShell>
   );
 }

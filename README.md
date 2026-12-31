@@ -154,7 +154,7 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `ActivityList` | what happened to a record: a date, then who did what |
 | `Dialog`, `DialogActions`, `ConfirmDialog` | sizes sm to xl; a box on desktop, a sheet from the bottom on a phone (swipe or back to close, stays above the keyboard); asking before something that can't be undone, optionally by typing its name |
 | `SegmentedControl` | two to four views of one list: Active and Archived |
-| `SearchInput`, `Pagination` | finding and paging through long lists |
+| `SearchInput`, `Pagination`, `LoadMore` | finding and paging through long lists; `LoadMore` adds rows as a phone scrolls, in place of pages |
 | `CopyButton`, `CopyIconButton`, `CopyText`, `Skeleton` | copying a value: a button, an icon for row actions, a value whose icon appears on hover; grey shapes while content loads |
 | `PrintPage`, `PrintButton` | what a page prints, alone and in light colours, and the button that prints it |
 | `ToastProvider`, `useToast` | short confirmations: "Link copied", "Saved" |
@@ -187,7 +187,9 @@ other app. For an app to do that well:
    `public/apple-touch-icon.png` at 180 pixels for iPhone.
 3. **Offline.** Copy `sandbox-ui/pwa/sw.js` to `public/sw.js`, add an
    `/offline` page that renders `<OfflineScreen appName=… />`, and put
-   `<ServiceWorker />` in the root layout. The worker caches only that page.
+   `<ServiceWorker />` in the root layout. The worker keeps that page, and
+   the small copies of people's photos the app asks it to keep (see
+   "Kept on the phone").
 4. **Platform.** Pick the tab bar's form from the request:
    `platformFromUserAgent(headers().get("user-agent"))`.
 5. **Screens.** Before signing in, the app opens on a `WelcomeScreen`. Signed
@@ -195,6 +197,20 @@ other app. For an app to do that well:
    first screen. It tells an iPhone from Android itself; pass `platform`
    only to force one, as the preview does. Give every screen `pt-safe`/`pb-safe` room (`LargeTitle`,
    `PhoneBar` and `TabBar` already do).
+
+### Kept on the phone
+
+An installed app is often closed in the background, and reopens empty. To
+open on what it showed last:
+
+- **Lists:** `savedList.read(key, owner)` on launch, shown at once, then
+  fetch a fresh one and `savedList.write(key, owner, list)`. The owner is the
+  signed-in person's id; a list saved for someone else reads as nothing.
+- **Photos:** after a fresh list arrives, `keepPhotos(urls)` with every small
+  photo any saved list shows. It fetches those not kept yet and drops the
+  rest, so a changed photo's old copy goes.
+- **Signing out:** `await savedList.wipe()` before leaving, and when the
+  server says no one is signed in. It empties both.
 
 ## Preview
 

@@ -26,7 +26,7 @@ export { SignInFrame, ChoiceLinks } from "./components/sign-in";
 // Directories and records
 export { MemberCard, MemberGrid, PersonRow, PersonList } from "./components/member-card";
 export { Table, THead, Th, TBody, Tr, Td, TdActions, RowActions, type SortDirection } from "./components/table";
-export { SegmentedControl, SearchInput, Pagination, CopyButton, CopyIconButton, CopyText, Skeleton } from "./components/controls";
+export { SegmentedControl, SearchInput, Pagination, LoadMore, CopyButton, CopyIconButton, CopyText, Skeleton } from "./components/controls";
 
 // Dialogs and feedback
 export { Dialog, DialogActions, ConfirmDialog } from "./components/dialog";
@@ -84,3 +84,6 @@ export {
   GlobeIcon,
   PlusIcon,
 } from "./components/icons";
+
+// Kept on the phone between launches: lists, and people's photos.
+export { savedList, keepPhotos, PHOTO_STORE } from "./saved";
