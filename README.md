@@ -159,7 +159,7 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `PrintPage`, `PrintButton` | what a page prints, alone and in light colours, and the button that prints it |
 | `ToastProvider`, `useToast` | short confirmations: "Link copied", "Saved" |
 | `SideNav`, `SideNavGroup`, `SideNavItem`, `SideNavSubItem`, `SideNavLayout` | navigation down the left side, for apps with many sections; groups under small headings, and links to other apps |
-| `TabBar`, `TabBarItem` | the tabs at the bottom of a phone: on iPhone a floating capsule in Liquid Glass that behaves as iOS 26's (the lens springs between tabs and can be dragged, the bar shrinks as the page scrolls down, tapping the current tab goes back to the top); a full-width bar on Android |
+| `TabBar`, `TabBarItem` | the tabs at the bottom of a phone: on iPhone a floating capsule in Liquid Glass that behaves as iOS 26's (the lens springs between tabs and can be dragged, tapping the current tab goes back to the top); a full-width bar on Android |
 | `PhoneBar`, `PhoneBarBack`, `PhoneBarClose`, `PhoneBarAction`, `LargeTitle` | the top of a phone screen |
 | `RowGroup`, `Row`, `SwitchRow` | a phone's settings and choices |
 | `PhotoViewer` | a photo shown whole, on black |

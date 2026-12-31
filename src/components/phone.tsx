@@ -25,10 +25,8 @@ export function TabBar({ platform, children, className }: { platform: Platform; 
 }
 
 // How far a finger moves on the bar before it's dragging the lens, not
-// tapping a tab; and how far the page scrolls before the bar shrinks.
+// tapping a tab.
 const DRAG_PX = 8;
-const SHRINK_AFTER_PX = 120;
-const SCROLL_STEP_PX = 8;
 
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,8 +37,6 @@ function reducedMotion() {
 //   spring to the next tab, stretching as it goes.
 // - Touching the bar swells the lens; sliding along it carries the lens from
 //   tab to tab, and letting go opens the tab under it.
-// - Scrolling down shrinks the bar to the current tab's icon in a small
-//   capsule; scrolling up, or tapping it, brings it back.
 // - Tapping the tab you're on takes its screen back to the top.
 // The tabs are TabBarItems; the current one is the one marked active.
 function GlassTabBar({ children, className }: { children: ReactNode; className?: string }) {
@@ -51,7 +47,6 @@ function GlassTabBar({ children, className }: { children: ReactNode; className?:
   const [pressed, setPressed] = useState(false);
   // Where the finger is along the bar while dragging, in the bar's pixels.
   const [dragX, setDragX] = useState<number | null>(null);
-  const [minimized, setMinimized] = useState(false);
   const touch = useRef<{ id: number; x: number; dragging: boolean } | null>(null);
   const over = useRef<HTMLElement | null>(null);
   // A drag's own click on the tab it ended on goes through; the browser's
@@ -76,15 +71,13 @@ function GlassTabBar({ children, className }: { children: ReactNode; className?:
     return () => watch.disconnect();
   }, [measure]);
 
-  // Another tab opened: the lens stretches on its way there, and a shrunk
-  // bar opens again.
+  // Another tab opened: the lens stretches on its way there.
   const tab = lens?.tab ?? null;
   const lastTab = useRef(tab);
   useEffect(() => {
     if (tab === lastTab.current) return;
     const from = lastTab.current;
     lastTab.current = tab;
-    setMinimized(false);
     if (from !== null && tab !== null && !reducedMotion()) {
       stretch.current?.animate(
         [{ transform: "scale(1, 1)" }, { transform: "scale(1.22, 0.88)", offset: 0.35 }, { transform: "scale(1, 1)" }],
@@ -92,21 +85,6 @@ function GlassTabBar({ children, className }: { children: ReactNode; className?:
       );
     }
   }, [tab]);
-
-  // Scrolling down shrinks the bar; scrolling up brings it back.
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const moved = y - last;
-      if (Math.abs(moved) < SCROLL_STEP_PX) return;
-      last = y;
-      if (moved > 0 && y > SHRINK_AFTER_PX) setMinimized(!!nav.current?.querySelector(':scope > [aria-current="page"]'));
-      else if (moved < 0) setMinimized(false);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const tabAt = (clientX: number) =>
     tabs().find((t) => {
@@ -127,7 +105,7 @@ function GlassTabBar({ children, className }: { children: ReactNode; className?:
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (minimized || !e.isPrimary || e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0) return;
     touch.current = { id: e.pointerId, x: e.clientX, dragging: false };
     setPressed(true);
   };
@@ -165,11 +143,6 @@ function GlassTabBar({ children, className }: { children: ReactNode; className?:
       e.stopPropagation();
     };
     if (afterDrag.current) return stop();
-    if (minimized) {
-      stop();
-      setMinimized(false);
-      return;
-    }
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     // The tab you're on: back to the top of its screen. On a screen further
     // in (someone's page under Members), the tab goes to its first screen.
@@ -189,7 +162,6 @@ function GlassTabBar({ children, className }: { children: ReactNode; className?:
       ref={nav}
       data-platform="ios"
       data-own-drag
-      data-minimized={minimized || undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -256,7 +228,7 @@ export function TabBarItem({
       >
         {icon}
       </span>
-      <span className="sbx-tab-label">{children}</span>
+      <span>{children}</span>
     </LinkComponent>
   );
 }

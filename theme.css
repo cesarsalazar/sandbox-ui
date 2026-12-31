@@ -433,61 +433,29 @@
 }
 
 /* iPhone's tab bar (TabBar): the lens under the current tab springs from tab
-   to tab and follows a dragging finger; scrolled down, the bar shrinks to
-   the current tab's icon. */
+   to tab and follows a dragging finger. */
 .sbx-tabs {
   --sbx-spring: cubic-bezier(0.34, 1.25, 0.64, 1);
   right: 1.25rem;
-  transition: right 460ms var(--sbx-spring);
 }
 .sbx-tabs > a {
-  transition:
-    flex-grow 460ms var(--sbx-spring),
-    opacity 200ms ease,
-    color 150ms ease;
+  transition: color 150ms ease;
 }
 .sbx-tabs > a[data-over] {
   color: var(--brand-ink);
 }
-.sbx-tabs .sbx-tab-label {
-  max-height: 14px;
-  transition:
-    opacity 200ms ease,
-    max-height 300ms ease;
-}
 .sbx-tabs-lens {
   transition:
     transform 460ms var(--sbx-spring),
-    width 460ms var(--sbx-spring),
-    opacity 200ms ease;
+    width 460ms var(--sbx-spring);
 }
 .sbx-tabs-lens[data-dragging] {
   transition:
     transform 90ms ease-out,
     width 460ms var(--sbx-spring);
 }
-.sbx-tabs[data-minimized] {
-  right: calc(100% - 1.25rem - 64px);
-}
-.sbx-tabs[data-minimized] > a {
-  gap: 0;
-}
-.sbx-tabs[data-minimized] > a:not([aria-current="page"]) {
-  flex-grow: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.sbx-tabs[data-minimized] .sbx-tab-label {
-  max-height: 0;
-  opacity: 0;
-}
-.sbx-tabs[data-minimized] .sbx-tabs-lens {
-  opacity: 0;
-}
 @media (prefers-reduced-motion: reduce) {
-  .sbx-tabs,
   .sbx-tabs > a,
-  .sbx-tab-label,
   .sbx-tabs-lens {
     transition: none;
   }
