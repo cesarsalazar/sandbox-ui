@@ -24,7 +24,7 @@ export { chartColors } from "./charts";
 export { SignInFrame, ChoiceLinks } from "./components/sign-in";
 
 // Directories and records
-export { MemberCard, MemberGrid, PersonRow, PersonList } from "./components/member-card";
+export { MemberCard, MemberGrid, PersonRow, PersonList, Flare } from "./components/member-card";
 export { Table, THead, Th, TBody, Tr, Td, TdActions, RowActions, type SortDirection } from "./components/table";
 export { SegmentedControl, SearchInput, Pagination, LoadMore, CopyButton, CopyIconButton, CopyText, Skeleton } from "./components/controls";
 

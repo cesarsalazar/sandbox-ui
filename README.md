@@ -149,7 +149,8 @@ import { Button, Card, PageHeader } from "sandbox-ui";
 | `ProfileMenu`, `MenuItem`, `MenuDivider` | the person's photo at the end of the `TopBar`, opening a menu with their name and email, any app choices (a `selected` item shows a check), and sign out. Pass sign out as a `MenuItem type="submit"` inside a POST form |
 | `IconButton` | a button that's only an icon (quiet, outline, soft, danger), always with a label |
 | `MemberCard`, `MemberGrid` | people in a directory on desktop: vertical cards, photo on top, equal heights |
-| `PersonRow`, `PersonList` | people in a list on a phone |
+| `PersonRow`, `PersonList` | people in a list on a phone: where they're based, with their role (or a grey status) as a `Flare` beside it |
+| `Flare` | a small pill beside a line of text saying what someone is: a role in blue, a status in grey |
 | `Table`, `THead`, `Th`, `TBody`, `Tr`, `Td`, `TdActions`, `RowActions` | records on desktop, with actions that appear on hover; `flush` for a table inside a Card, framed but without its own shadow; `Th sort` for a column the rows can be sorted by |
 | `ActivityList` | what happened to a record: a date, then who did what |
 | `Dialog`, `DialogActions`, `ConfirmDialog` | sizes sm to xl; a box on desktop, a sheet from the bottom on a phone (swipe or back to close, stays above the keyboard); asking before something that can't be undone, optionally by typing its name |

@@ -85,14 +85,32 @@ export function MemberGrid({ children, className }: { children: ReactNode; class
   return <div className={cx("grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-3", className)}>{children}</div>;
 }
 
-// A person in a list on a phone: photo, name, then where they're based and
-// their role in blue, each on its own line. The whole row is the link.
+// A small pill beside a line of text, saying what someone is: their role in
+// blue ("Ambassador"), or in grey a status that replaces it ("Alumni").
+export function Flare({ tone = "brand", children, className }: { tone?: "brand" | "muted"; children: ReactNode; className?: string }) {
+  return (
+    <span
+      className={cx(
+        "inline-flex h-5 shrink-0 items-center rounded-full px-2 text-[11px] leading-none font-semibold whitespace-nowrap",
+        tone === "brand" ? "bg-brand-soft text-brand-ink" : "bg-sunken text-ink-muted",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+// A person in a list on a phone: photo, name, then where they're based with
+// their role beside it as a Flare (or, for someone who isn't a member any
+// more, a grey status in its place). The whole row is the link.
 export function PersonRow({
   href,
   name,
   photo,
   photoFallback,
   role,
+  status,
   place,
   former = false,
   trailing,
@@ -105,6 +123,8 @@ export function PersonRow({
   photo?: string | null;
   photoFallback?: string | null;
   role?: ReactNode;
+  /** Replaces the role, in grey: "Alumni", "Guest". */
+  status?: ReactNode;
   place?: ReactNode;
   former?: boolean;
   /** Something at the end of the row, like a checkmark or a count. */
@@ -113,13 +133,18 @@ export function PersonRow({
   className?: string;
   style?: CSSProperties;
 }) {
+  const flare = status ? <Flare tone="muted">{status}</Flare> : role ? <Flare>{role}</Flare> : null;
   return (
     <Component href={href} style={style} className={cx("flex min-h-[76px] items-center gap-4 py-2.5", className)}>
       <Avatar name={name} src={photo} fallbackSrc={photoFallback} size="lg" former={former} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={cx("truncate text-[17px] font-semibold", former ? "text-ink-muted" : "text-ink")}>{name}</span>
-        {place && <span className="truncate text-[15px] text-ink-muted">{place}</span>}
-        {role && <span className="truncate text-[15px] font-medium text-brand-ink">{role}</span>}
+        {(place || flare) && (
+          <span className="flex min-w-0 items-center gap-1.5">
+            {place && <span className="truncate text-[15px] text-ink-muted">{place}</span>}
+            {flare}
+          </span>
+        )}
       </span>
       {trailing}
     </Component>

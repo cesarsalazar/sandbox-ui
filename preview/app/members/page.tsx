@@ -53,7 +53,7 @@ export default function Directory() {
       </div>
       <PersonList className="mt-3 md:hidden">
         {shown.slice(0, onPhone).map((p) => (
-          <PersonRow key={p.first + p.last} href="#" name={`${p.first} ${p.last}`} role={p.role} place={p.place} former={p.former} />
+          <PersonRow key={p.first + p.last} href="#" name={`${p.first} ${p.last}`} role={p.role} status={p.status} place={p.place} former={p.former} />
         ))}
       </PersonList>
       <LoadMore className="mt-4 md:hidden" shown={Math.min(onPhone, shown.length)} total={shown.length} onMore={more} />
